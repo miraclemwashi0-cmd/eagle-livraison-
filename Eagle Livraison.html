@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eagle Livraison – Livraison à Lubumbashi</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root{--bg:#eef2f9;--card:#fff;--tx:#0f1b33;--mut:#5a6783;--line:#d8dfec;--pri:#1747a6;--pri-tx:#fff;--cu:#a97c0a;--err:#b42318;--me:#1747a6;--dr:#e3e9f5;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0a1226;--card:#121c36;--tx:#eaf0ff;--mut:#9aa9c9;--line:#22315a;--pri:#5b8cff;--pri-tx:#06102a;--cu:#f2c14e;--err:#ff8a7a;--me:#2a4fb8;--dr:#1b2849}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.45 "Trebuchet MS","Segoe UI",Roboto,system-ui,sans-serif;max-width:480px;margin:auto;padding:16px 16px 84px}
+h1{font-size:1.5rem;color:var(--pri)}h1 span{color:var(--cu)}
+.sub{color:var(--mut);font-size:.9rem;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.lab{font-size:.85rem;color:var(--mut);margin-bottom:10px}
+.f{display:flex;gap:6px;margin-top:4px}
+input,select{display:block;width:100%;padding:11px 12px;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--line);border-radius:10px}
+input.on{border-color:var(--cu);box-shadow:0 0 0 2px var(--cu)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--cu);outline-offset:2px}
+.mini{padding:0 12px;font:inherit;font-size:.85rem;border:1px solid var(--cu);background:var(--card);color:var(--tx);border-radius:10px;cursor:pointer;white-space:nowrap}
+.hint{font-size:.85rem;color:var(--cu);font-weight:700;margin-top:6px}
+.map{height:300px;border-radius:10px;margin-top:8px;z-index:0}
+.pin{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;border:3px solid #fff;box-shadow:0 2px 6px #0006}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.price{display:flex;justify-content:space-between;align-items:center}
+.price b{font-size:1.5rem;display:block;color:var(--pri)}.price small{color:var(--mut)}
+.btn{width:100%;padding:14px;font:inherit;font-weight:700;border:0;border-radius:12px;background:var(--pri);color:var(--pri-tx);cursor:pointer}
+.btn:disabled{opacity:.5}.btn.alt{background:transparent;color:var(--pri);border:2px solid var(--pri)}
+.msgerr{color:var(--err);font-size:.85rem;min-height:1.2em;margin-bottom:6px}
+.st{font-weight:700;font-size:1.1rem}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;width:0;background:var(--cu)}
+.steps{list-style:none;padding:0;display:grid;gap:6px;margin-top:8px}
+.steps li{color:var(--mut);padding-left:22px;position:relative;font-size:.92rem}
+.steps li:before{content:"";position:absolute;left:3px;top:6px;width:10px;height:10px;border-radius:50%;border:2px solid var(--line)}
+.steps li.done{color:var(--tx)}.steps li.done:before{background:var(--pri);border-color:var(--pri)}
+.steps li.cur{color:var(--tx);font-weight:700}.steps li.cur:before{background:var(--cu);border-color:var(--cu)}
+.drv{display:flex;align-items:center;gap:12px}.drv div:nth-child(2){flex:1}.drv small{color:var(--mut)}
+.av{width:46px;height:46px;border-radius:50%;background:var(--cu);color:var(--pri-tx);display:grid;place-items:center;font-weight:700;font-size:1.2rem}
+.call{padding:10px 14px;border-radius:10px;background:var(--pri);color:var(--pri-tx);text-decoration:none;font-weight:700}
+.empty{text-align:center;color:var(--mut);padding:28px 8px}
+#box{display:flex;flex-direction:column;gap:8px;height:42vh;overflow-y:auto;padding:4px}
+.m{max-width:80%;padding:9px 12px;border-radius:14px;font-size:.95rem}
+.m.dr{background:var(--dr);align-self:flex-start}.m.me{background:var(--me);color:#fff;align-self:flex-end}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.chips button{font:inherit;font-size:.85rem;padding:6px 10px;border-radius:20px;border:1px solid var(--cu);background:var(--card);color:var(--tx);cursor:pointer}
+.send{display:flex;gap:8px;margin-bottom:10px}.send input{margin:0}.send button{width:auto;padding:0 18px}
+nav{position:fixed;z-index:1100;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;display:flex;background:var(--card);border-top:2px solid var(--cu);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;padding:12px 4px;font:inherit;font-size:.85rem;color:var(--mut);background:none;border:0;cursor:pointer;position:relative}
+nav button.on{color:var(--pri);font-weight:700}
+#dot{position:absolute;top:8px;right:28%;width:9px;height:9px;border-radius:50%;background:var(--cu)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<h1>Eagle <span>Livraison</span></h1>
+<p class="sub">Un livreur à Lubumbashi, à un prix clair, avec suivi en direct.</p>
+
+<section id="s-order" class="screen">
+  <div class="card">
+    <div class="lab">1. Où le livreur doit-il récupérer la commande ?
+      <div class="f"><input id="from" placeholder="Ex : Marché de la Kenya"><button type="button" class="mini" data-f="from">Chercher</button></div></div>
+    <div class="lab">2. Votre adresse de livraison
+      <div class="f"><input id="to" placeholder="Ex : Golf, avenue Mpala"><button type="button" class="mini" data-f="to">Chercher</button><button type="button" class="mini" id="loc" title="Ma position" aria-label="Utiliser ma position">📍</button></div></div>
+    <p class="hint" id="hint"></p>
+    <div id="map1" class="map"></div>
+  </div>
+  <div class="card row">
+    <div class="lab">Que livrer ?<input id="what" placeholder="Courses, documents…"></div>
+    <div class="lab">Taille<select id="size"><option value="0">Petit</option><option value="1">Moyen</option><option value="3">Grand</option></select></div>
+  </div>
+  <div class="card price">
+    <div><small>Distance</small><b id="dist">–</b></div>
+    <div><small>Prix</small><b id="price">–</b></div>
+    <div style="text-align:right"><small>Délai estimé</small><b id="eta" style="color:var(--tx)">–</b></div>
+  </div>
+  <p class="msgerr" id="err"></p>
+  <button type="button" class="btn" id="go" disabled>Appeler un livreur</button>
+</section>
+
+<section id="s-chat" class="screen" hidden>
+  <div class="card">
+    <div id="box"><div class="empty" id="noChat">Commandez un livreur pour pouvoir lui écrire.</div></div>
+    <div class="chips"><button type="button">Où êtes-vous ?</button><button type="button">J’arrive tout de suite</button><button type="button">Merci !</button></div>
+    <div class="send"><input id="txt" placeholder="Écrire au livreur…" disabled><button type="button" class="btn" id="snd" disabled>Envoyer</button></div>
+    <button type="button" class="btn" id="fin" hidden>J’ai fini : suivre le livreur sur la carte</button>
+  </div>
+</section>
+
+<section id="s-track" class="screen" hidden>
+  <div class="empty card" id="noTrack">Aucun suivi pour le moment.<br>Commandez un livreur, discutez avec lui, puis lancez le suivi.</div>
+  <div id="trackBox" hidden>
+    <div class="card"><div id="map2" class="map" style="height:340px;margin:0"></div></div>
+    <div class="card">
+      <div class="st" id="status"></div>
+      <div class="bar"><i id="pb"></i></div>
+      <small style="color:var(--mut)">Moto · arrivée dans environ <b id="min"></b> min · reste <b id="rest"></b> km</small>
+      <ul class="steps" id="steps"></ul>
+    </div>
+    <div class="card drv"><div class="av" id="av"></div><div><b id="dn"></b><br><small>⭐ 4,8 · Moto</small></div><a class="call" id="callBtn" href="#">Appeler</a></div>
+    <button type="button" class="btn alt" id="again" hidden>Nouvelle commande</button>
+  </div>
+</section>
+
+<nav>
+  <button type="button" data-s="order" class="on">Commander</button>
+  <button type="button" data-s="chat">Messages<span id="dot" hidden></span></button>
+  <button type="button" data-s="track">Suivi</button>
+</nav>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const C=[-11.6609,27.4794],GOLD="#d4a017",BLUE="#1747a6",SPEED=25,DEMO=60;
+const DRIVERS=[
+  {name:"Patrick M.",phone:"+243970000001"},
+  {name:"Joël K.",phone:"+243970000002"},
+  {name:"Trésor L.",phone:"+243970000003"},
+  {name:"Daniel M.",phone:"+243970000004"},
+  {name:"Grâce T.",phone:"+243970000005"}
+];
+const STEPS=["En route vers le point de retrait","Colis récupéré","En route vers vous","Livré"];
+const km=(a,b)=>{const r=Math.PI/180,x=(b.lat-a.lat)*r,y=(b.lng-a.lng)*r,h=Math.sin(x/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(y/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const pin=(e,c)=>L.divIcon({className:"",html:'<div class="pin" style="background:'+c+'">'+e+"</div>",iconSize:[34,34],iconAnchor:[17,17]});
+
+function mkMap(id){
+  const m=L.map(id).setView(C,13);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(m);
+  return m;
+}
+function clearMapOverlays(map){
+  map.eachLayer(l=>{if(!(l instanceof L.TileLayer))map.removeLayer(l)});
+}
+
+const m1=mkMap("map1"),m2=mkMap("map2"),box=$("#box");
+let act="from",P={from:null,to:null},M={},R2=null,line1=null,pts,cum,total,pickD,prog=0,timer,sent={},active=false;
+let drv,done;
+
+/* ---------- Navigation ---------- */
+function show(id){
+  $$(".screen").forEach(e=>e.hidden=e.id!=="s-"+id);
+  $$("nav button").forEach(b=>b.classList.toggle("on",b.dataset.s===id));
+  setTimeout(()=>{m1.invalidateSize();m2.invalidateSize()},50);
+  if(id==="chat"){$("#dot").hidden=true;box.scrollTop=box.scrollHeight}
+}
+$$("nav button").forEach(b=>b.onclick=()=>show(b.dataset.s));
+
+/* ---------- Choix des adresses ---------- */
+function setAct(k){
+  act=k;
+  ["from","to"].forEach(x=>$("#"+x).classList.toggle("on",x===k));
+  $("#hint").textContent=k==="from"?"Touchez la carte pour placer le point de retrait.":"Touchez la carte pour placer votre adresse de livraison.";
+}
+$("#from").onfocus=()=>setAct("from");
+$("#to").onfocus=()=>setAct("to");
+setAct("from");
+
+function setPt(k,ll){
+  P[k]=ll;
+  if(M[k])M[k].setLatLng(ll);
+  else M[k]=L.marker(ll,{icon:k==="from"?pin("📦",GOLD):pin("🏠",BLUE)}).addTo(m1);
+  calc();
+}
+async function rev(ll){
+  try{
+    const res=await fetch("https://nominatim.openstreetmap.org/reverse?format=json&accept-language=fr&zoom=18&lat="+ll.lat+"&lon="+ll.lng);
+    if(!res.ok)throw new Error("HTTP "+res.status);
+    const j=await res.json();
+    if(!j||typeof j.display_name!=="string"||!j.display_name.trim())throw new Error("Empty");
+    return j.display_name.split(",").slice(0,3).join(",").trim();
+  }catch(e){
+    return ll.lat.toFixed(4)+", "+ll.lng.toFixed(4);
+  }
+}
+m1.on("click",async e=>{
+  const k=act;setPt(k,e.latlng);
+  $("#"+k).value="…";
+  $("#"+k).value=await rev(e.latlng);
+  if(k==="from"&&!P.to)setAct("to");
+});
+async function find(k){
+  const q=$("#"+k).value.trim();if(!q)return;
+  $("#err").textContent="";
+  try{
+    const res=await fetch("https://nominatim.openstreetmap.org/search?format=json&accept-language=fr&limit=1&countrycodes=cd&bounded=1&viewbox=27.35,-11.55,27.62,-11.78&q="+encodeURIComponent(q));
+    if(!res.ok)throw new Error("HTTP "+res.status);
+    const j=await res.json();
+    if(!Array.isArray(j)||!j[0])throw new Error("Not found");
+    const ll=L.latLng(+j[0].lat,+j[0].lon);
+    setPt(k,ll);m1.setView(ll,16);
+  }catch(e){
+    $("#err").textContent="Adresse introuvable. Touchez la carte pour placer le point.";
+  }
+}
+$$("[data-f]").forEach(b=>b.onclick=()=>find(b.dataset.f));
+["from","to"].forEach(k=>$("#"+k).addEventListener("keydown",e=>{if(e.key==="Enter")find(k)}));
+$("#loc").onclick=()=>{
+  if(!navigator.geolocation){
+    $("#err").textContent="Géolocalisation non prise en charge. Touchez la carte.";
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(async p=>{
+    const ll=L.latLng(p.coords.latitude,p.coords.longitude);
+    setPt("to",ll);m1.setView(ll,16);$("#to").value=await rev(ll);
+  },()=>{
+    $("#err").textContent="Position indisponible. Touchez la carte.";
+  });
+};
+
+/* ---------- Itinéraire et prix ---------- */
+function buildCum(points,targetKm){
+  const raw=[0];
+  for(let i=1;i<points.length;i++)raw.push(raw[i-1]+km(points[i-1],points[i]));
+  const rawTotal=raw[raw.length-1]||1;
+  const scale=targetKm>0?targetKm/rawTotal:1;
+  return raw.map(v=>v*scale);
+}
+
+async function route(a,b){
+  try{
+    const res=await fetch("https://router.project-osrm.org/route/v1/driving/"+a.lng+","+a.lat+";"+b.lng+","+b.lat+"?overview=full&geometries=geojson");
+    if(!res.ok)throw new Error("HTTP "+res.status);
+    const j=await res.json();
+    const t=j.routes&&j.routes[0];
+    if(!t||!t.geometry||!Array.isArray(t.geometry.coordinates)||!t.geometry.coordinates.length)throw new Error("Invalid route");
+    return{pts:t.geometry.coordinates.map(c=>L.latLng(c[1],c[0])),d:t.distance/1000};
+  }catch(e){
+    return{pts:[a,b],d:km(a,b)*1.3};
+  }
+}
+async function calc(){
+  if(!P.from||!P.to)return;
+  R2=await route(P.from,P.to);
+  if(line1)m1.removeLayer(line1);
+  line1=L.polyline(R2.pts,{color:BLUE,weight:5,opacity:.8}).addTo(m1);
+  m1.fitBounds(line1.getBounds(),{padding:[30,30]});
+  const p=Math.ceil((2+.6*R2.d+ +$("#size").value)*2)/2;
+  $("#dist").textContent=R2.d.toFixed(1).replace(".",",")+" km";
+  $("#price").textContent=String(p).replace(".",",")+" $";
+  $("#eta").textContent=(8+Math.ceil(R2.d*60/SPEED))+" min";
+  $("#go").disabled=false;
+}
+$("#size").onchange=calc;
+
+/* ---------- Chat ---------- */
+function msg(t,me){
+  const n=$("#noChat");if(n)n.remove();
+  const d=document.createElement("div");d.className="m "+(me?"me":"dr");d.textContent=t;box.append(d);box.scrollTop=box.scrollHeight;
+  if(!me&&$("#s-chat").hidden)$("#dot").hidden=false;
+}
+const say=(k,t)=>{if(!sent[k]){sent[k]=1;msg(t)}};
+function write(t){
+  t=t.trim();if(!t||!active)return;msg(t,true);
+  const remKm=Math.max(0,total-(prog*total));
+  setTimeout(()=>msg(/o[uù]/i.test(t)?"Je suis à environ "+Math.max(1,Math.round(remKm*60/SPEED))+" min de vous.":"Bien reçu 👍"),1300);
+}
+$("#snd").onclick=()=>{write($("#txt").value);$("#txt").value=""};
+$("#txt").addEventListener("keydown",e=>{if(e.key==="Enter")$("#snd").click()});
+$$(".chips button").forEach(b=>b.onclick=()=>write(b.textContent));
+
+/* ---------- Commande : on trouve un livreur ---------- */
+$("#go").onclick=async()=>{
+  if(!P.from||!P.to||!R2)return;
+  const b=$("#go");b.disabled=true;b.textContent="Recherche d’un livreur…";
+  $("#err").textContent="";
+  const start=L.latLng(P.from.lat+(Math.random()-.5)*.02,P.from.lng+(Math.random()-.5)*.02);
+  const [r1]=await Promise.all([route(start,P.from),new Promise(r=>setTimeout(r,2000))]);
+  pts=r1.pts.concat(R2.pts);
+  const c1=buildCum(r1.pts,r1.d);
+  const c2=buildCum(R2.pts,R2.d);
+  pickD=c1[c1.length-1];
+  cum=c1.concat(c2.slice(1).map(v=>pickD+v));
+  total=cum[cum.length-1];
+
+  const drvInfo=DRIVERS[Math.floor(Math.random()*DRIVERS.length)];
+  $("#dn").textContent=drvInfo.name;
+  $("#av").textContent=drvInfo.name[0];
+  $("#callBtn").href="tel:"+drvInfo.phone;
+
+  box.innerHTML="";sent={};prog=0;active=true;
+  $("#txt").disabled=false;$("#snd").disabled=false;$("#fin").hidden=false;
+  $("#again").hidden=true;
+  msg("Bonjour ! Je suis "+drvInfo.name+". Je suis à environ "+Math.max(1,Math.round(r1.d*60/SPEED))+" min du point de retrait. Une précision pour la livraison ?");
+  b.disabled=false;b.textContent="Appeler un livreur";show("chat");
+};
+
+/* ---------- Suivi sur la carte ---------- */
+$("#fin").onclick=()=>{
+  if(!pts||!pts.length)return;
+  $("#noTrack").hidden=true;$("#trackBox").hidden=false;$("#fin").hidden=true;show("track");
+  setTimeout(()=>{
+    clearMapOverlays(m2);
+    const full=L.polyline(pts,{color:BLUE,weight:5,opacity:.6}).addTo(m2);
+    done=L.polyline([pts[0]],{color:GOLD,weight:6}).addTo(m2);
+    L.marker(P.from,{icon:pin("📦",GOLD)}).addTo(m2);
+    L.marker(P.to,{icon:pin("🏠",BLUE)}).addTo(m2);
+    drv=L.marker(pts[0],{icon:pin("🏍️",GOLD),zIndexOffset:1000}).addTo(m2);
+    m2.fitBounds(full.getBounds(),{padding:[30,30]});
+    clearInterval(timer);
+    prog=0;
+    timer=setInterval(()=>{
+      prog=Math.min(1,prog+.1/DEMO);
+      update();
+      if(prog>=1)clearInterval(timer);
+    },100);
+    update();
+  },100);
+};
+
+function update(){
+  const d=prog*total;
+  let i=1;while(i<cum.length-1&&cum[i]<d)i++;
+  const segLen=(cum[i]-cum[i-1])||1;
+  const t=Math.max(0,Math.min(1,(d-cum[i-1])/segLen));
+  const a=pts[i-1],b=pts[i];
+  const ll=L.latLng(a.lat+(b.lat-a.lat)*t,a.lng+(b.lng-a.lng)*t);
+  drv.setLatLng(ll);
+  done.setLatLngs(pts.slice(0,i).concat(ll));
+  if(!m2.getBounds().contains(ll))m2.panTo(ll);
+
+  const pickupWindow=Math.max(0.2,total*.04);
+  const s=prog>=1?3:d<pickD?0:d<pickD+pickupWindow?1:2;
+  $("#status").textContent=s===3?"Livré ✅":STEPS[s];
+  $("#pb").style.width=(prog*100)+"%";
+  const remKm=Math.max(0,total-d);
+  $("#min").textContent=prog>=1?0:Math.max(1,Math.round(remKm*60/SPEED));
+  $("#rest").textContent=remKm.toFixed(1).replace(".",",");
+  $("#steps").innerHTML=STEPS.map((x,k)=>'<li class="'+(k<s||s===3?"done":k===s?"cur":"")+'">'+x+"</li>").join("");
+
+  if(s>=1)say("a","J’ai récupéré votre colis, je me dirige vers vous.");
+  if(prog>=.85)say("b","Je suis presque arrivé, soyez prêt(e).");
+  if(prog>=1){say("c","Livraison terminée. Merci !");$("#again").hidden=false}
+}
+
+$("#again").onclick=()=>{
+  clearInterval(timer);
+  prog=0;active=false;pts=null;cum=null;total=0;pickD=0;R2=null;line1=null;
+  P={from:null,to:null};M={};
+  clearMapOverlays(m1);clearMapOverlays(m2);
+  m1.setView(C,13);m2.setView(C,13);
+  ["from","to","what"].forEach(id=>$("#"+id).value="");
+  $("#size").value="0";
+  $("#dist").textContent="–";$("#price").textContent="–";$("#eta").textContent="–";
+  $("#err").textContent="";$("#go").disabled=true;
+  $("#txt").disabled=true;$("#snd").disabled=true;$("#fin").hidden=true;
+  box.innerHTML='<div class="empty" id="noChat">Commandez un livreur pour pouvoir lui écrire.</div>';
+  $("#trackBox").hidden=true;$("#noTrack").hidden=false;
+  setAct("from");
+  show("order");
+};
+</script>
+</body>
+</html>
